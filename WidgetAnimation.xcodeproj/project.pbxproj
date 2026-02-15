@@ -47,6 +47,7 @@
 		0210CBCA2DCF0AAA000BA705 /* Exceptions for "Widget" folder in "WidgetExtension" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				Frameworks/ClockHandRotationEffect.xcframework,
 				"Supporting Files/Info.plist",
 			);
 			target = 0210CBB82DCF0AA6000BA705 /* WidgetExtension */;
