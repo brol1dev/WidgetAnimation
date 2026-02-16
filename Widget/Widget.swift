@@ -11,9 +11,17 @@ import SwiftUI
 struct WidgetEntryView : View {
 
     var entry: Provider.Entry
+    @Environment(\.widgetFamily) var widgetFamily
+
+    var size: CGFloat {
+        switch widgetFamily {
+        case .systemSmall: return 170
+        default: return 364
+        }
+    }
 
     var body: some View {
-        AnimatedFrameView(config: entry.animationType.config)
+        AnimatedFrameView(config: entry.animationType.config, size: size)
     }
 }
 
@@ -30,13 +38,13 @@ struct WidgetEntryView : View {
 struct AnimatedFrameView: View {
 
     let config: AnimationConfig
+    let size: CGFloat
 
     var body: some View {
 
         let referenceDate = Date() - 60
         let frameCount = config.frameCount
         let frameDuration = config.frameDuration
-        let size = config.size
         let fontPrefix = config.fontPrefix
 
         ZStack {
@@ -131,6 +139,12 @@ extension Text {
     }
 
 
+}
+
+#Preview(as: .systemSmall) {
+    AnimatedWidget()
+} timeline: {
+    AnimatedWidgetEntry()
 }
 
 #Preview(as: .systemLarge) {
