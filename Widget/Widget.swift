@@ -12,90 +12,61 @@ struct WidgetEntryView : View {
 
     var entry: Provider.Entry
 
-    /**
-     Shows a 30-second long looping animation running at 8 FPS
-     (though you can get up to 30+ FPS with this technique).
+    var body: some View {
+        AnimatedFrameView(config: entry.animationType.config)
+    }
+}
 
-     Uses 17 custom fonts — 16 of the fonts contain the actual frames for the animation, where each
-     font contains every 16th frame:
+/**
+ Shows a looping animation driven by custom SVG-in-OpenType color fonts.
 
-     `CatFont0` - Contains frames 0, 16, 32, 48, etc
-     `CatFont1` - Contains frames 1, 17, 33, 49, etc
-     `CatFont2` - Contains frames 2, 18, 34, 50, etc
+ Uses N custom fonts — each font contains every Nth frame of the animation.
+ A blink-mask font reveals each timer in sequence, creating smooth frame cycling.
 
-     The 17th font contains a square that blinks on and off - e.g., shows a solid square for one second,
-     then nothing for a second, then a solid square again.
+ The fonts are used in timers stacked on top of each other — the blinking font
+ reveals each timer in sequence. Two stacks (first/second half) handle the
+ 2-second blink cycle for seamless looping.
+ */
+struct AnimatedFrameView: View {
 
-     The cat fonts are then used in timers that are stacked on top of eachother — the blinking font is then
-     used to reveal each timer in sequence, so that we see `CatFont0`, and then `CatFont1` a frame later,
-     then `CatFont2` a frame after that, all the way up to `CatFont15`.
+    let config: AnimationConfig
 
-     The frame after `CatFont15` is shown, we hide it to loop back to `CatFont0` — which at this point,
-     has moved on to now show frame 16 (since it itself is a timer!). The next frame show `CatFont1`
-     (whichi s now showing frame 17), and so on.
-     */
     var body: some View {
 
-        // Since we're creating a bunch of timers, we want them to all
-        // be animating relative to the same predictable starting date.
-        // We set that date to be a bit in the past since we add some time offsets
-        // to different timers; we want to make sure after those additions,
-        // all timers still started sometime in the past.
         let referenceDate = Date() - 60
+        let frameCount = config.frameCount
+        let frameDuration = config.frameDuration
+        let size = config.size
+        let fontPrefix = config.fontPrefix
 
-        // Hardcoded frame count: we are showing 8 frames per second, and
-        // we need to show at least 2 seconds' worth of frames (because
-        // of the periodic nature of our blinking timer view, which blinks
-        // on for a second, then of for a second). 8 * 2 = 16 total frames
-        let frameCount = 16
-
-        // Animate at 8 frames per second
-        let frameDuration = 1 / CGFloat(8)
-
-        // Hardcoded widget size to make life a bit easier.
-        // In an actual application, you'd obviously want to read this
-        // value from elsewhere
-        let size: CGFloat = 364
-
-        // Create two different stacks of frames: one for the first half
-        // of frames, and one for the second half
         ZStack {
 
-            // The first stack of frames (always on-screen, so sometimes
-            // blocked by the second stack)
+            // First stack of frames (always on-screen, sometimes blocked by second stack)
             ZStack {
 
-                // The first frame should always be on-screen; it will mostly
-                // be blocked by other frames, but if all other frames are currently
-                // hidden, we want this frame to be visible by default
+                // First frame is always visible as the default/fallback
                 Text(referenceDate + 1, style: .timer)
-                    .font(Font.custom("CatFont0-Regular", size: size))
+                    .font(Font.custom("\(fontPrefix)0-Regular", size: size))
                     .centerLastCharacer(size: size)
 
-                // For the rest of the first half of frames, create each frame...
+                // Remaining first-half frames, each revealed one frameDuration after the last
                 ForEach(1 ..< (frameCount / 2), id: \.self) { i in
                     Text(referenceDate + 1 + frameDuration * CGFloat(i), style: .timer)
-                        .font(Font.custom("CatFont\(i)-Regular", size: size))
+                        .font(Font.custom("\(fontPrefix)\(i)-Regular", size: size))
                         .centerLastCharacer(size: size)
                         .mask(
-                            // ... and set the frame to appear one `frameDuration` after the last
                             SimpleBlinkingView(blinkOffset: CGFloat(-i) * frameDuration)
                                 .frame(width: size, height: size)
                         )
                 }
             }
 
-            // The second stack of frames (only on-screen half the time).
-            // This allows us to stack all these frames on top of the first, and then
-            // when it comes time to loop the entire animation, hide this entire stack
-            // so that we can see the initial frames again
+            // Second stack (visible half the time), handles the second half of the blink cycle
             ZStack {
 
-                // Very similar to above; create a stack of frames,
-                // and show each frame one `frameDuration` after the last
                 ForEach((frameCount / 2) ..< frameCount, id: \.self) { i in
                     Text(referenceDate + 1 + frameDuration * CGFloat(i), style: .timer)
-                        .font(Font.custom("CatFont\(i)-Regular", size: size))
+                        .font(Font.custom("\(fontPrefix)\(i)-Regular", size: size))
                         .centerLastCharacer(size: size)
                         .mask(
                             SimpleBlinkingView(blinkOffset: CGFloat(-i) * frameDuration)
@@ -104,8 +75,6 @@ struct WidgetEntryView : View {
                 }
             }
             .mask(
-                // Mask the entire second stack so that it's only visible from t=0 to t=1,
-                // then invisble from t=1 to t=2, etc
                 SimpleBlinkingView(blinkOffset: 1)
                     .frame(width: size, height: size)
             )
@@ -164,7 +133,7 @@ extension Text {
 
 }
 
-#Preview(as: .systemSmall) {
+#Preview(as: .systemLarge) {
     AnimatedWidget()
 } timeline: {
     AnimatedWidgetEntry()
