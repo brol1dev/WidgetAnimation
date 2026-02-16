@@ -69,7 +69,13 @@ struct AnimatedWidget: Widget {
         AppIntentConfiguration(kind: kind, intent: SelectAnimationIntent.self, provider: Provider()) { entry in
             if #available(iOS 17.0, *) {
                 WidgetEntryView(entry: entry)
-                    .containerBackground(.fill.tertiary, for: .widget)
+                    .containerBackground(for: .widget) {
+                        if entry.animationType == .abby {
+                            AbbyBackgroundView()
+                        } else {
+                            Color.clear
+                        }
+                    }
             } else {
                 WidgetEntryView(entry: entry)
                     .padding()

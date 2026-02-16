@@ -119,8 +119,8 @@ def image_to_svg(img: Image.Image, glyph_id: str, svg_size: int = 500,
         for rx, ry, run_len in runs:
             px = round(rx * pixel_w)
             py = round(ry * pixel_h)
-            pw = round(run_len * pixel_w)
-            ph = round(pixel_h)
+            pw = round((rx + run_len) * pixel_w) - px
+            ph = round((ry + 1) * pixel_h) - py
             # SVG rect as path: M x y h w v h H x Z (simplified)
             d_parts.append(f"M{px} {py}h{pw}v{ph}H{px}z")
         parts.append(f'<path fill="{color}" d="{"".join(d_parts)}"/>')

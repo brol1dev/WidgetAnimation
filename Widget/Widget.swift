@@ -21,7 +21,63 @@ struct WidgetEntryView : View {
     }
 
     var body: some View {
-        AnimatedFrameView(config: entry.animationType.config, size: size)
+        ZStack {
+            AnimatedFrameView(config: entry.animationType.config, size: size)
+            if entry.animationType == .abby {
+                AbbyDecorationsOverlay()
+            }
+        }
+    }
+}
+
+// MARK: - Abby Background & Decorations
+
+private let abbyDeepIndigo = Color(red: 0x1A/255, green: 0x10/255, blue: 0x40/255)
+private let abbyWarmPlum   = Color(red: 0x2D/255, green: 0x1B/255, blue: 0x4E/255)
+private let abbyDuskRose   = Color(red: 0x4A/255, green: 0x20/255, blue: 0x40/255)
+
+private let abbyGolden = Color(red: 0xE8/255, green: 0xB8/255, blue: 0x4E/255)
+private let abbyCoral  = Color(red: 0xE8/255, green: 0x83/255, blue: 0x9C/255)
+private let abbyTeal   = Color(red: 0x7E/255, green: 0xC8/255, blue: 0xE3/255)
+
+/// Gradient background for containerBackground
+struct AbbyBackgroundView: View {
+    var body: some View {
+        LinearGradient(
+            colors: [abbyDeepIndigo, abbyWarmPlum, abbyDuskRose],
+            startPoint: .top,
+            endPoint: .bottom
+        )
+    }
+}
+
+/// Bubbles and sparkles overlaid on top of the animation
+struct AbbyDecorationsOverlay: View {
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            let h = geo.size.height
+
+            ZStack {
+                // Bubbles — positioned at edges, on top of the opaque font background
+                Circle()
+                    .fill(abbyGolden.opacity(0.12))
+                    .frame(width: w * 0.35, height: w * 0.35)
+                    .offset(x: -w * 0.35, y: -h * 0.30)
+
+                Circle()
+                    .fill(abbyCoral.opacity(0.12))
+                    .frame(width: w * 0.25, height: w * 0.25)
+                    .offset(x: w * 0.38, y: h * 0.35)
+
+                Circle()
+                    .fill(abbyTeal.opacity(0.12))
+                    .frame(width: w * 0.20, height: w * 0.20)
+                    .offset(x: w * 0.30, y: -h * 0.38)
+
+            }
+        }
+        .allowsHitTesting(false)
     }
 }
 
